@@ -121,5 +121,127 @@ int excluir_produto(ListaProdutos* lista, int codigo) {
     }
     lista->total--;
     return 1; 
+} 
+int main() {
+    ListaProdutos* lista = criar_lista();
+    if (lista == NULL) {
+        printf("Erro ao inicializar o sistema.\n");
+        return 1;
+    }
+
+    int opcao = 0;
+
+    while (1) {
+        printf("\n=== MENU DE AVALIACAO DE PRODUTOS ===\n");
+        printf("1. REGISTRAR PRODUTO\n");
+        printf("2. LISTAR PRODUTOS\n");
+        printf("3. BUSCAR PRODUTO POR ID\n");
+        printf("4. EDITAR PRODUTO\n");
+        printf("5. EXCLUIR PRODUTO\n");
+        printf("6. SAIR\n");
+        printf("\nESCOLHA UMA OPCAO: ");
+        scanf("%d", &opcao);
+
+        if (opcao == 1) {
+            int continuar = 1;
+
+            while (continuar == 1) {
+                char nome[50];
+                int codigo;
+                float nota;
+
+                printf("Digite o nome do medicamento: ");
+                scanf("%49s", nome);
+
+                printf("Digite o codigo do produto: ");
+                scanf("%d", &codigo);
+
+                printf("Digite a nota (1.0 a 5.0): ");
+                scanf("%f", &nota);
+
+                int resultado = registrar_produto(lista, codigo, nome, nota);
+
+                if (resultado == 1) {
+                    printf("\nAvaliacao salva!\n");
+                    printf("Resumo: Medicamento %s (ID: %d) recebeu nota %.2f.\n",
+                           nome, codigo, nota);
+                } else if (resultado == -1) {
+                    printf("LIMITE DE PRODUTOS ATINGIDO!\n");
+                    break;
+                } else if (resultado == -2) {
+                    printf("\nNota invalida!\n");
+                }
+
+                printf("\nDeseja avaliar outro produto? (1-Sim / 0-Nao): ");
+                scanf("%d", &continuar);
+            }
+        }
+        else if (opcao == 2) {
+            printf("\n--- PRODUTOS REGISTRADOS ---\n");
+            listar_produtos(lista);
+        }
+        else if (opcao == 3) {
+            int id_busca;
+            char nome_encontrado[50];
+            float nota_encontrada;
+
+            printf("\nDigite o ID que deseja pesquisar: ");
+            scanf("%d", &id_busca);
+
+            if (buscar_produto(lista, id_busca, nome_encontrado, &nota_encontrada)) {
+                printf("\nProduto encontrado!\n");
+                printf("ID: %d | Medicamento: %s | Nota: %.2f\n",
+                       id_busca, nome_encontrado, nota_encontrada);
+            } else {
+                printf("\nProduto nao encontrado.\n");
+            }
+        }
+        else if (opcao == 4) {
+            int id_busca;
+            char nome_encontrado[50];
+            float nota_atual;
+
+            printf("\nDigite o ID do produto que deseja modificar: ");
+            scanf("%d", &id_busca);
+
+            if (buscar_produto(lista, id_busca, nome_encontrado, &nota_atual)) {
+                float nova_nota;
+
+                printf("\nProduto encontrado: %s\n", nome_encontrado);
+                printf("Digite a nova nota de eficacia (1.0 a 5.0): ");
+                scanf("%f", &nova_nota);
+
+                if (editar_produto(lista, id_busca, nova_nota) == 1) {
+                    printf("Nota modificada com sucesso!\n");
+                } else {
+                    printf("Nota invalida! Alteracao cancelada.\n");
+                }
+            } else {
+                printf("\nProduto nao encontrado.\n");
+            }
+        }
+        else if (opcao == 5) {
+            int id_busca;
+
+            printf("\nDigite o ID do produto que deseja deletar: ");
+            scanf("%d", &id_busca);
+
+            if (excluir_produto(lista, id_busca)) {
+                printf("\nProduto deletado com sucesso!\n");
+            } else {
+                printf("\nProduto nao encontrado.\n");
+            }
+        }
+        else if (opcao == 6) {
+            printf("\nSistema de avaliacao encerrado.\n");
+            break;
+        }
+        else {
+            printf("\nOpcao invalida! Escolha um numero de 1 a 6.\n");
+        }
+    }
+
+    destruir_lista(lista);
+    return 0;
 }
 
